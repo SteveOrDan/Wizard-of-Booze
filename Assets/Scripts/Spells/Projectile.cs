@@ -1,27 +1,36 @@
-﻿using UnityEngine;
+﻿using Enemies;
+using UnityEngine;
 
 namespace Spells
 {
     public class Projectile : MonoBehaviour
     {
-        private bool _active = false;
-        
+        [SerializeField] private float lifetime = 10f;
+
+        private Vector3 _velocity;
+        private float _damage;
+
+        public void Launch(Vector3 direction, float speed, float damage)
+        {
+            _velocity = direction.normalized * speed;
+            _damage = damage;
+            
+            Destroy(gameObject, lifetime);
+        }
+
         private void Update()
         {
-            if (!_active)
-                return;
-            
-            Move();
+            transform.position += _velocity * Time.deltaTime;
         }
-
-        public void Launch()
+        
+        private void OnTriggerEnter(Collider other)
         {
-            
-        }
-
-        private void Move()
-        {
-            
+            if (other.TryGetComponent(out Enemy enemy))
+            {
+                enemy.TakeDamage(_damage);
+                
+                Destroy(gameObject);
+            }
         }
     }
 }

@@ -1382,6 +1382,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 428571161}
   m_CullTransparentMesh: 1
+--- !u!1 &489038984
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 489038985}
+  m_Layer: 0
+  m_Name: CastPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &489038985
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 489038984}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.2, z: 0.4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 661991092}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &661991091
 GameObject:
   m_ObjectHideFlags: 0
@@ -1393,6 +1424,8 @@ GameObject:
   - component: {fileID: 661991092}
   - component: {fileID: 661991094}
   - component: {fileID: 661991093}
+  - component: {fileID: 661991095}
+  - component: {fileID: 661991096}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -1415,6 +1448,7 @@ Transform:
   m_Children:
   - {fileID: 1365290110}
   - {fileID: 910951204}
+  - {fileID: 489038985}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &661991093
@@ -1458,6 +1492,39 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 1, z: 0}
+--- !u!114 &661991095
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 661991091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6332b037891b479aa6717f5aab368119, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Player.SpellCaster
+  playerStats: {fileID: 661991096}
+  spellsDatabase: {fileID: 11400000, guid: 87f58d447fa21f74593c4c4a2adc8441, type: 2}
+  mainCamera: {fileID: 330585545}
+  casterTransform: {fileID: 489038985}
+  glyphDrawer: {fileID: 1942596711}
+  misfireThreshold: 2
+  fullPowerThreshold: 1
+  intentThreshold: 0
+--- !u!114 &661991096
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 661991091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fb27795cc3c4715b1ae9278e3f6c965, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Player.PlayerStats
+  characterScrObj: {fileID: 11400000, guid: d49c5210091805941bd1b84e70a4eeb8, type: 2}
 --- !u!1 &671438719
 GameObject:
   m_ObjectHideFlags: 0
@@ -2253,7 +2320,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1059766148
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2564,7 +2631,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1220523375
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3141,7 +3208,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpellTestUI
   drawer: {fileID: 1942596711}
   spellNameInput: {fileID: 1698854080}
-  maxRotationDegrees: 20
 --- !u!1 &1577879142
 GameObject:
   m_ObjectHideFlags: 0
@@ -3521,8 +3587,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1942596710}
-  - component: {fileID: 1942596711}
   - component: {fileID: 1942596712}
+  - component: {fileID: 1942596711}
   m_Layer: 5
   m_Name: DrawingParent
   m_TagString: Untagged
@@ -3600,6 +3666,8 @@ MonoBehaviour:
     minCutoff: 1
     beta: 0.05
     derivativeCutoff: 1
+  glyphCreationMode: 0
+  timeToConsiderStrokesComplete: 0.5
 --- !u!222 &1942596712
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3864,8 +3932,7 @@ MonoBehaviour:
   playerTransform: {fileID: 661991092}
   enemiesParent: {fileID: 2007007457}
   timeToSpawn: 2
-  enemyPrefab: {fileID: 779718801835520390, guid: de2d87ae850cdbb42ad100c2b153dbe6, type: 3}
-  enemySpeed: 3
+  enemyScrObj: {fileID: 11400000, guid: 92c7cb6bb0da173448edf55399dadda3, type: 2}
 --- !u!4 &2007007457
 Transform:
   m_ObjectHideFlags: 0

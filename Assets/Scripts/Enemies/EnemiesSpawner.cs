@@ -1,4 +1,7 @@
+using System.Collections.Generic;
+using Enemies.ScriptableObjects;
 using UnityEngine;
+using UnityEngine.Pool;
 
 namespace Enemies
 {
@@ -14,11 +17,12 @@ namespace Enemies
         [SerializeField] private float timeToSpawn;
         
         [Header("Enemy settings")]
-        [SerializeField] private Enemy enemyPrefab;
-        [SerializeField] private float enemySpeed;
+        [SerializeField] private EnemyScrObj enemyScrObj;
 
         private float _timer;
-        private float _enemiesAlive;
+        private int _enemiesAlive;
+        
+        private readonly Dictionary<Enemy, ObjectPool<Enemy>> _pools = new();
 
         private void Update()
         {
@@ -29,23 +33,47 @@ namespace Enemies
             
             if (_timer >= timeToSpawn)
             {
-                SpawnEnemy();
+                SpawnEnemy(enemyScrObj);
                 _timer = 0;
             }
         }
 
-        private void SpawnEnemy()
+        private void SpawnEnemy(EnemyScrObj data)
         {
             float angle = Random.Range(0, 2f * Mathf.PI);
             float distance = Random.Range(SPAWN_RADIUS, OUTER_SPAWN_RADIUS);
 
             Vector3 position = new Vector3(distance * Mathf.Cos(angle), 0, distance * Mathf.Sin(angle));
 
-            Enemy enemy = Instantiate(enemyPrefab, position + playerTransform.position, Quaternion.identity, enemiesParent);
+            Enemy enemy = PoolFor(data.prefab).Get();
             
-            enemy.SetUp(playerTransform, enemySpeed);
+            enemy.transform.SetPositionAndRotation(position + playerTransform.position, Quaternion.identity);
+            enemy.SetUp(playerTransform, data);
+            enemy.gameObject.SetActive(true);
 
             _enemiesAlive++;
+        }
+
+        private ObjectPool<Enemy> PoolFor(Enemy prefab)
+        {
+            if (_pools.TryGetValue(prefab, out var pool))
+                return pool;
+
+            pool = new ObjectPool<Enemy>(
+                createFunc: () =>
+                {
+                    Enemy enemy = Instantiate(prefab, enemiesParent);
+                    enemy.OnDeath += e => _pools[prefab].Release(e);
+                    return enemy;
+                },
+                actionOnRelease: e =>
+                {
+                    _enemiesAlive--;
+                    e.gameObject.SetActive(false);
+                });
+
+            _pools.Add(prefab, pool);
+            return pool;
         }
     }
 }

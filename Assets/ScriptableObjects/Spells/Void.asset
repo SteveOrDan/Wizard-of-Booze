@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e2c673ca19e4800b8dc30987963ae31, type: 3}
+  m_Name: Void
+  m_EditorClassIdentifier: Assembly-CSharp::Spells.ScriptableObjects.Void
+  displayName: Void
+  icon: {fileID: 0}
+  glyphXML: {fileID: 4900000, guid: b84891658f2be8a419bd0c91002fc31f, type: 3}
+  prefab: {fileID: 2316333421095770513, guid: a2cf739d388ef8942aff7a1c0b34e7ce, type: 3}
+  damagePerSecond: 2
+  radius: 4
+  duration: 3
+  pullSpeed: 6

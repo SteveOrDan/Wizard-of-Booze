@@ -2,8 +2,9 @@
 {
     public enum StatType
     {
-        Health,
+        MaxHealth,
         HpRegen,
+        MaxShield,
         Armor,
         Evasion,
         LifeSteal,

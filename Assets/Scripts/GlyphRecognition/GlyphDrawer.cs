@@ -1,144 +1,189 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class GlyphDrawer : MaskableGraphic, IPointerDownHandler, IDragHandler
+namespace GlyphRecognition
 {
-    [SerializeField] private float thickness = 6f;
-    [SerializeField] private float minPointDistance = 2f;
+    public class GlyphDrawer : MaskableGraphic, IPointerDownHandler, IDragHandler, IPointerUpHandler
+    {
+        [SerializeField] private float thickness = 6f;
+        [SerializeField] private float minPointDistance = 2f;
     
-    [SerializeField] private AnimationCurve taperCurve;
-    [SerializeField] private float taperLength = 30f;
+        [SerializeField] private AnimationCurve taperCurve;
+        [SerializeField] private float taperLength = 30f;
 
-    [SerializeField] private OneEuroFilter smoothing = new ();
+        [SerializeField] private OneEuroFilter smoothing = new ();
 
-    private readonly List<List<Vector2>> _strokes = new ();
+        private readonly List<List<Vector2>> _strokes = new ();
     
-    // How far a corner may stick out, in half-thicknesses. Sharper turns get a slightly thinner corner instead of a long spike
-    private const float MITER_LIMIT = 2f;
+        // How far a corner may stick out, in half-thicknesses. Sharper turns get a slightly thinner corner instead of a long spike
+        private const float MITER_LIMIT = 2f;
 
-    private readonly List<Vector2> _points = new ();
-    private readonly List<float> _distances = new ();
+        private readonly List<Vector2> _points = new ();
+        private readonly List<float> _distances = new ();
 
-    /// The next press wipes the current drawing first, so a finished glyph stays visible until you start a new one
-    public bool ClearOnNextStroke { get; set; }
+        /// The next press wipes the current drawing first, so a finished glyph stays visible until you start a new one
+        public bool ClearOnNextStroke { get; set; }
 
-    public int StrokesCount => _strokes.Count;
+        public int StrokesCount => _strokes.Count;
 
-    public Vector2[][] GetStrokes()
-    {
-        var strokes = new Vector2[_strokes.Count][];
-        for (int i = 0; i < _strokes.Count; i++)
-            strokes[i] = _strokes[i].ToArray();
-        return strokes;
-    }
-
-    public void Clear()
-    {
-        _strokes.Clear();
-        ClearOnNextStroke = false;
-        SetVerticesDirty();
-    }
-
-    public void Show(Vector2[][] strokes)
-    {
-        _strokes.Clear();
-        foreach (var s in strokes)
-            _strokes.Add(new List<Vector2>(s));
-        SetVerticesDirty();
-    }
-
-    public void OnPointerDown(PointerEventData eventData)
-    {
-        if (eventData.button != PointerEventData.InputButton.Left) return;
+        [Tooltip("When on strokes do not time out. Used for saving glyphs templates.")]
+        [SerializeField] private bool glyphCreationMode;
+        [SerializeField] private float timeToConsiderStrokesComplete;
+        private float _pointerUpTimer;
         
-        if (ClearOnNextStroke)
+        private bool _isPointerUp;
+        
+        public event Action<Vector2[][]> GlyphFinished;
+
+        private void Update()
+        {
+            if (glyphCreationMode)
+                return;
+
+            if (_isPointerUp)
+            {
+                _pointerUpTimer += Time.unscaledDeltaTime;
+
+                if (_pointerUpTimer >= timeToConsiderStrokesComplete)
+                {
+                    GlyphFinished?.Invoke(GetStrokes());
+
+                    _isPointerUp = false;
+                    Clear();
+                }
+            }
+        }
+
+        public Vector2[][] GetStrokes()
+        {
+            var strokes = new Vector2[_strokes.Count][];
+            for (int i = 0; i < _strokes.Count; i++)
+                strokes[i] = _strokes[i].ToArray();
+            return strokes;
+        }
+
+        public void Clear()
         {
             _strokes.Clear();
             ClearOnNextStroke = false;
+            SetVerticesDirty();
+        }
+
+        public void Show(Vector2[][] strokes)
+        {
+            _strokes.Clear();
+            foreach (var s in strokes)
+                _strokes.Add(new List<Vector2>(s));
+            SetVerticesDirty();
+        }
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (eventData.button != PointerEventData.InputButton.Left) 
+                return;
+
+            _isPointerUp = false;
+            _pointerUpTimer = 0f;
+        
+            if (ClearOnNextStroke)
+            {
+                _strokes.Clear();
+                ClearOnNextStroke = false;
+            }
+        
+            Vector2 p = ToLocal(eventData);
+            smoothing.Reset();
+            smoothing.Filter(p, Time.unscaledTime);
+        
+            _strokes.Add(new List<Vector2> { p, p });
+            SetVerticesDirty();
+        }
+    
+        public void OnDrag(PointerEventData eventData)
+        {
+            if (eventData.button != PointerEventData.InputButton.Left || _strokes.Count == 0) 
+                return;
+        
+            Vector2 raw = ToLocal(eventData);
+            Vector2 smoothed = smoothing.Filter(raw, Time.unscaledTime);
+            var stroke = _strokes[^1];
+        
+            stroke.RemoveAt(stroke.Count - 1); // old tip
+            if ((smoothed - stroke[^1]).sqrMagnitude >= minPointDistance * minPointDistance)
+                stroke.Add(smoothed);
+            stroke.Add(raw);
+            SetVerticesDirty();
         }
         
-        Vector2 p = ToLocal(eventData);
-        smoothing.Reset();
-        smoothing.Filter(p, Time.unscaledTime);
-        
-        _strokes.Add(new List<Vector2> { p, p });
-        SetVerticesDirty();
-    }
-    
-    public void OnDrag(PointerEventData eventData)
-    {
-        if (eventData.button != PointerEventData.InputButton.Left || _strokes.Count == 0) return;
-        
-        Vector2 raw = ToLocal(eventData);
-        Vector2 smoothed = smoothing.Filter(raw, Time.unscaledTime);
-        var stroke = _strokes[^1];
-        
-        stroke.RemoveAt(stroke.Count - 1); // old tip
-        if ((smoothed - stroke[^1]).sqrMagnitude >= minPointDistance * minPointDistance)
-            stroke.Add(smoothed);
-        stroke.Add(raw);
-        SetVerticesDirty();
-    }
-    
-    private Vector2 ToLocal(PointerEventData eventData)
-    {
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform, eventData.position, eventData.pressEventCamera, out Vector2 p);
-        return p;
-    }
-    
-    // Miter joins: two vertices per point
-    protected override void OnPopulateMesh(VertexHelper vh)
-    {
-        vh.Clear();
-        float half = thickness * 0.5f;
-        
-        foreach (var stroke in _strokes)
+        public void OnPointerUp(PointerEventData eventData)
         {
-            // Repeated points have no direction (resampled templates end with copies of the last point)
-            _points.Clear();
-            foreach (var p in stroke)
-            {
-                if (_points.Count == 0 || (p - _points[^1]).sqrMagnitude > 1e-6f)
-                    _points.Add(p);
-            }
-            if (_points.Count < 2) continue;
+            if (eventData.button != PointerEventData.InputButton.Left) 
+                return;
             
-            _distances.Clear();
-            _distances.Add(0f);
-            for (int i = 1; i < _points.Count; i++)
-                _distances.Add(_distances[^1] + Vector2.Distance(_points[i - 1], _points[i]));
-            float strokeLength = _distances[^1];
-            
-            int start = vh.currentVertCount;
-            for (int i = 0; i < _points.Count; i++)
+            _isPointerUp = true;
+        }
+    
+        private Vector2 ToLocal(PointerEventData eventData)
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform, eventData.position, eventData.pressEventCamera, out Vector2 p);
+            return p;
+        }
+    
+        // Miter joins: two vertices per point
+        protected override void OnPopulateMesh(VertexHelper vh)
+        {
+            vh.Clear();
+            float half = thickness * 0.5f;
+        
+            foreach (var stroke in _strokes)
             {
-                // The ends have only one segment, so it's used as both incoming and outgoing direction
-                Vector2 dirIn = (_points[i > 0 ? i : 1] - _points[i > 0 ? i - 1 : 0]).normalized;
-                Vector2 dirOut = i < _points.Count - 1 ? (_points[i + 1] - _points[i]).normalized : dirIn;
-                Vector2 normalIn = new Vector2(-dirIn.y, dirIn.x);
-                Vector2 normalOut = new Vector2(-dirOut.y, dirOut.x);
+                // Repeated points have no direction (resampled templates end with copies of the last point)
+                _points.Clear();
+                foreach (var p in stroke)
+                {
+                    if (_points.Count == 0 || (p - _points[^1]).sqrMagnitude > 1e-6f)
+                        _points.Add(p);
+                }
+                if (_points.Count < 2) continue;
+            
+                _distances.Clear();
+                _distances.Add(0f);
+                for (int i = 1; i < _points.Count; i++)
+                    _distances.Add(_distances[^1] + Vector2.Distance(_points[i - 1], _points[i]));
+                float strokeLength = _distances[^1];
+            
+                int start = vh.currentVertCount;
+                for (int i = 0; i < _points.Count; i++)
+                {
+                    // The ends have only one segment, so it's used as both incoming and outgoing direction
+                    Vector2 dirIn = (_points[i > 0 ? i : 1] - _points[i > 0 ? i - 1 : 0]).normalized;
+                    Vector2 dirOut = i < _points.Count - 1 ? (_points[i + 1] - _points[i]).normalized : dirIn;
+                    Vector2 normalIn = new Vector2(-dirIn.y, dirIn.x);
+                    Vector2 normalOut = new Vector2(-dirOut.y, dirOut.x);
                 
-                Vector2 miter = normalIn + normalOut;
-                miter = miter.sqrMagnitude > 1e-6f ? miter.normalized : normalIn; // exact U-turn: no bisector
+                    Vector2 miter = normalIn + normalOut;
+                    miter = miter.sqrMagnitude > 1e-6f ? miter.normalized : normalIn; // exact U-turn: no bisector
                 
-                // Keeps the edges at half thickness from both segments; the cos shrinks as the turn gets sharper
-                float length = half / Mathf.Max(Vector2.Dot(miter, normalIn), 1f / MITER_LIMIT);
-                // Taper: both ends are pointy. A stroke shorter than two taper lengths never reaches full width.
-                float fromEnd = Mathf.Min(_distances[i], strokeLength - _distances[i]);
-                if (taperLength > 0f)
-                    length *= taperCurve.Evaluate(Mathf.Clamp01(fromEnd / taperLength));
+                    // Keeps the edges at half thickness from both segments; the cos shrinks as the turn gets sharper
+                    float length = half / Mathf.Max(Vector2.Dot(miter, normalIn), 1f / MITER_LIMIT);
+                    // Taper: both ends are pointy. A stroke shorter than two taper lengths never reaches full width.
+                    float fromEnd = Mathf.Min(_distances[i], strokeLength - _distances[i]);
+                    if (taperLength > 0f)
+                        length *= taperCurve.Evaluate(Mathf.Clamp01(fromEnd / taperLength));
                 
-                Vector2 offset = miter * length;
+                    Vector2 offset = miter * length;
                 
-                vh.AddVert(_points[i] - offset, color, Vector4.zero);
-                vh.AddVert(_points[i] + offset, color, Vector4.zero);
+                    vh.AddVert(_points[i] - offset, color, Vector4.zero);
+                    vh.AddVert(_points[i] + offset, color, Vector4.zero);
                 
-                if (i == 0) continue;
-                int v = start + 2 * i;
-                vh.AddTriangle(v - 2, v - 1, v + 1);
-                vh.AddTriangle(v + 1, v, v - 2);
+                    if (i == 0) continue;
+                    int v = start + 2 * i;
+                    vh.AddTriangle(v - 2, v - 1, v + 1);
+                    vh.AddTriangle(v + 1, v, v - 2);
+                }
             }
         }
     }
