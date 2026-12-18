@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Zoltraak
   m_EditorClassIdentifier: Assembly-CSharp::Spells.ScriptableObjects.Zoltraak
   displayName: Zoltraak
-  icon: {fileID: 0}
-  glyphXML: {fileID: 4900000, guid: 10adfb4e5eebb6248bdb70acd5ce3d2d, type: 3}
+  icon: {fileID: 21300000, guid: 64d63fc0fbc010749aed2868838a4247, type: 3}
+  glyphXML: {fileID: 4900000, guid: 5d29ee73fe33b2a4c9b1cc3dbd96dacf, type: 3}
+  templateForward: 45
   prefab: {fileID: 4392058642181946787, guid: 498fb1e54a67eab4d97fa350cda26655, type: 3}
   damage: 10
   length: 20

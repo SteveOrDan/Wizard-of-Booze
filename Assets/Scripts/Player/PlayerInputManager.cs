@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Player
@@ -8,8 +9,12 @@ namespace Player
         public static PlayerInputManager Instance;
         
         private PlayerInputActions _actions;
-
-        public Vector2 Move { get; private set; }
+        
+        private Vector2 _move;
+        public bool ControlsInverted { get; set; }
+        public Vector2 Move => ControlsInverted ? -_move : _move;
+        
+        public event Action<int> DrinkPressed;
 
         private void Awake()
         {
@@ -33,16 +38,25 @@ namespace Player
             
             _actions.Gameplay.Move.performed += OnMove;
             _actions.Gameplay.Move.canceled += OnStopMove;
+            
+            _actions.Gameplay.Drink.performed += Drink;
         }
 
         private void OnMove(InputAction.CallbackContext context)
         {
-            Move = context.ReadValue<Vector2>();
+            _move = context.ReadValue<Vector2>();
         }
 
         private void OnStopMove(InputAction.CallbackContext context)
         {
-            Move = Vector2.zero;
+            _move = Vector2.zero;
+        }
+
+        private void Drink(InputAction.CallbackContext context)
+        {
+            // I'm not directly mapping a specific key with a slot, but each binding index in the action map with
+            // the corresponding slot index
+            DrinkPressed?.Invoke(context.action.GetBindingIndexForControl(context.control));
         }
     }
 }

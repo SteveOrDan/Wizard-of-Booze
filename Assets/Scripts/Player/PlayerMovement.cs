@@ -8,6 +8,7 @@ namespace Player
         [Header("References")] 
         [SerializeField] private Transform graphics;
         [SerializeField] private Animator characterAnimator;
+        [SerializeField] private PlayerStats playerStats;
         
         [Header("Settings")] 
         [SerializeField] private float moveSpeed = 5f;
@@ -47,7 +48,7 @@ namespace Player
             if (moveDir.sqrMagnitude > 0.01f)
             {
                 moveDir = moveDir.normalized;
-                _controller.Move(moveDir * (moveSpeed * Time.deltaTime));
+                _controller.Move(moveDir * (moveSpeed * playerStats.Get(StatType.MovementSpeed) * Time.deltaTime));
                 
                 float targetAngle = Mathf.Atan2(moveDir.x, moveDir.z) * Mathf.Rad2Deg;
                 float angle = Mathf.SmoothDampAngle(graphics.eulerAngles.y, targetAngle, ref _turnSmoothVelocity, turnSmoothTime);

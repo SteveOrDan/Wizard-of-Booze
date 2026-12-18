@@ -1,5 +1,4 @@
-﻿using Enemies;
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Spells
 {
@@ -25,9 +24,9 @@ namespace Spells
         
         private void OnTriggerEnter(Collider other)
         {
-            if (other.TryGetComponent(out Enemy enemy))
+            if (other.TryGetComponent(out IDamageable damageable))
             {
-                enemy.TakeDamage(_damage);
+                damageable.TakeDamage(_damage);
                 
                 Destroy(gameObject);
             }

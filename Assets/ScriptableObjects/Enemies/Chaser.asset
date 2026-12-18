@@ -9,11 +9,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8a7b71b4687447e6b9b61fd6665b83b1, type: 3}
+  m_Script: {fileID: 11500000, guid: ea00f3451f9d4e6c811e4c45cfb98c99, type: 3}
   m_Name: Chaser
-  m_EditorClassIdentifier: Assembly-CSharp::Enemies.ScriptableObjects.Chaser
+  m_EditorClassIdentifier: Assembly-CSharp::Enemies.ScriptableObjects.EnemyScrObj
   enemyName: Chaser
   prefab: {fileID: 779718801835520390, guid: de2d87ae850cdbb42ad100c2b153dbe6, type: 3}
   attack: 5
-  maxHealth: 2
-  speed: 3
+  maxHealth: 5
+  speed: 2
+  attackSpeed: 1

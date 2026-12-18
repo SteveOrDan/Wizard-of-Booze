@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea00f3451f9d4e6c811e4c45cfb98c99, type: 3}
+  m_Name: Shooter
+  m_EditorClassIdentifier: Assembly-CSharp::Enemies.ScriptableObjects.EnemyScrObj
+  enemyName: 
+  prefab: {fileID: 8484916117759897017, guid: 7a645bbd26dad2d4eb838b3096aad2f5, type: 3}
+  attack: 2
+  maxHealth: 5
+  speed: 4
+  attackSpeed: 0.5

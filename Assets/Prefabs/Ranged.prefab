@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 6042178137569645953}
   - component: {fileID: 6320254676167088496}
   - component: {fileID: 5521452243890582471}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Cube (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -99,7 +99,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1154772372911838621}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: GFX
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -136,7 +136,7 @@ GameObject:
   - component: {fileID: 7271497296844161916}
   - component: {fileID: 3845745992963590134}
   - component: {fileID: 8527851762714769834}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Cube (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -226,8 +226,8 @@ GameObject:
   - component: {fileID: 754342447000995821}
   - component: {fileID: 825368859239486401}
   - component: {fileID: 4130358507934878096}
-  - component: {fileID: 779718801835520390}
-  m_Layer: 0
+  - component: {fileID: 8484916117759897017}
+  m_Layer: 7
   m_Name: Ranged
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -248,6 +248,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1154772372911838621}
+  - {fileID: 1262972729354722372}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!136 &825368859239486401
@@ -300,7 +301,7 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 116
   m_CollisionDetection: 0
---- !u!114 &779718801835520390
+--- !u!114 &8484916117759897017
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -309,11 +310,47 @@ MonoBehaviour:
   m_GameObject: {fileID: 6725516387559402776}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cad8feb56c24fd84f910312bf6253cfe, type: 3}
+  m_Script: {fileID: 11500000, guid: cce16fa29bb04079a7cb2ac94e5b2b0f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Enemy
+  m_EditorClassIdentifier: Assembly-CSharp::Enemies.ShooterEnemy
   graphics: {fileID: 1154772372911838621}
   turnSmoothTime: 0.1
+  minDistanceFromPlayer: 5
+  maxDistanceFromPlayer: 9
+  projectilePrefab: {fileID: 3061861980752545406, guid: 49c1968978fbae54b82aaa724ed27d0e, type: 3}
+  projectileSpeed: 6
+  muzzle: {fileID: 1262972729354722372}
+--- !u!1 &7142622242282225245
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1262972729354722372}
+  m_Layer: 7
+  m_Name: Muzzle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1262972729354722372
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7142622242282225245}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.647, y: 1.11, z: 0.839}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 754342447000995821}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8447336251308836476
 GameObject:
   m_ObjectHideFlags: 0
@@ -325,7 +362,7 @@ GameObject:
   - component: {fileID: 3004966190064731330}
   - component: {fileID: 1367672885675016187}
   - component: {fileID: 8130451659985639545}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Capsule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -415,7 +452,7 @@ GameObject:
   - component: {fileID: 6233171689772976153}
   - component: {fileID: 2369410350052359959}
   - component: {fileID: 3546420171684682788}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Cube
   m_TagString: Untagged
   m_Icon: {fileID: 0}

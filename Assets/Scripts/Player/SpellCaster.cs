@@ -2,12 +2,17 @@
 using GlyphRecognition;
 using Spells;
 using Spells.ScriptableObjects;
+using UI;
 using UnityEngine;
 
 namespace Player
 {
     public class SpellCaster : MonoBehaviour
     {
+        public const int MAX_SPELL_SLOTS = 4;
+        [SerializeField] private SpellScrObj[] initialLoadout = new SpellScrObj[MAX_SPELL_SLOTS];
+        [SerializeField] private LoadoutUI loadoutUI;
+        
         private Dictionary<GlyphGesture, SpellScrObj> _loadout;
         private GlyphRecognizer _recognizer;
         [SerializeField] private PlayerStats playerStats;
@@ -38,10 +43,18 @@ namespace Player
         {
             _loadout = new Dictionary<GlyphGesture, SpellScrObj>();
             
-            foreach (var spell in spellsDatabase.allSpells)
+            Sprite[] loadoutSprites = new Sprite[MAX_SPELL_SLOTS];
+
+            for (int i = 0; i < MAX_SPELL_SLOTS; i++)
             {
-                _loadout.Add(GestureXML.ReadGestureFromXML(spell.glyphXML.text), spell);
+                if (initialLoadout[i] == null)
+                    continue;
+                
+                _loadout.Add(GestureXML.ReadGestureFromXML(initialLoadout[i].glyphXML.text), initialLoadout[i]);
+                loadoutSprites[i] = initialLoadout[i].icon;
             }
+            
+            loadoutUI.SetLoadout(loadoutSprites);
 
             _recognizer = new GlyphRecognizer(_loadout.Keys);
         }
@@ -70,7 +83,7 @@ namespace Player
                     AimPoint(result.Centroid),
                     result.Scale,
                     result.Angle,
-                    GlyphDirection(result),
+                    GlyphDirection(result, spell.templateForward),
                     Accuracy(result.Distance),
                     result.Intent);
 
@@ -87,15 +100,16 @@ namespace Player
         {
             Vector2 screen = RectTransformUtility.WorldToScreenPoint(null, glyphDrawer.rectTransform.TransformPoint(centroid));
             Ray ray = mainCamera.ScreenPointToRay(screen);
-            var ground = new Plane(Vector3.up, transform.position);
+            var ground = new Plane(Vector3.up, casterTransform.position);
             
-            return ground.Raycast(ray, out float t) ? ray.GetPoint(t) : transform.position;
+            return ground.Raycast(ray, out float t) ? ray.GetPoint(t) : casterTransform.position;
         }
 
         // Direction of the cast based on the angle
-        private Vector3 GlyphDirection(in RecognitionResult result)
+        private Vector3 GlyphDirection(in RecognitionResult result, float templateForward)
         {
-            Vector2 forward = new(Mathf.Sin(result.Angle), Mathf.Cos(result.Angle));
+            float angle = result.Angle + templateForward * Mathf.Deg2Rad;
+            Vector2 forward = new(Mathf.Sin(angle), Mathf.Cos(angle));
             
             // * 100f helps with float approximation error
             return (AimPoint(result.Centroid + forward * 100f) - AimPoint(result.Centroid)).normalized;

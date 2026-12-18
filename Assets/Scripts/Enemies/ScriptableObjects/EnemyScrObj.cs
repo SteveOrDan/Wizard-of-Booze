@@ -2,7 +2,8 @@
 
 namespace Enemies.ScriptableObjects
 {
-    public abstract class EnemyScrObj : ScriptableObject
+    [CreateAssetMenu(fileName = "Enemy", menuName = "Enemy")]
+    public class EnemyScrObj : ScriptableObject
     {
         public string enemyName;
         public Enemy prefab;

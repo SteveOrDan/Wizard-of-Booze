@@ -1,13 +1,17 @@
 using System;
 using System.Collections.Generic;
+using UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace GlyphRecognition
 {
-    public class GlyphDrawer : MaskableGraphic, IPointerDownHandler, IDragHandler, IPointerUpHandler
+    public class GlyphDrawer : MaskableGraphic, IPointerDownHandler, IPointerUpHandler
     {
+        [SerializeField] private DrunkCursor cursor;
+        private bool _drawing;
+        
         [SerializeField] private float thickness = 6f;
         [SerializeField] private float minPointDistance = 2f;
     
@@ -40,6 +44,11 @@ namespace GlyphRecognition
 
         private void Update()
         {
+            if (_drawing)
+            {
+                Draw();
+            }
+
             if (glyphCreationMode)
                 return;
 
@@ -85,6 +94,7 @@ namespace GlyphRecognition
             if (eventData.button != PointerEventData.InputButton.Left) 
                 return;
 
+            _drawing = true;
             _isPointerUp = false;
             _pointerUpTimer = 0f;
         
@@ -94,20 +104,31 @@ namespace GlyphRecognition
                 ClearOnNextStroke = false;
             }
         
-            Vector2 p = ToLocal(eventData);
+            Vector2 p = ToLocal();
             smoothing.Reset();
             smoothing.Filter(p, Time.unscaledTime);
         
             _strokes.Add(new List<Vector2> { p, p });
             SetVerticesDirty();
         }
-    
-        public void OnDrag(PointerEventData eventData)
+        
+        public void OnPointerUp(PointerEventData eventData)
         {
-            if (eventData.button != PointerEventData.InputButton.Left || _strokes.Count == 0) 
+            if (eventData.button != PointerEventData.InputButton.Left) 
+                return;
+
+            Draw();
+
+            _drawing = false;
+            _isPointerUp = true;
+        }
+
+        private void Draw()
+        {
+            if (_strokes.Count == 0) 
                 return;
         
-            Vector2 raw = ToLocal(eventData);
+            Vector2 raw = ToLocal();
             Vector2 smoothed = smoothing.Filter(raw, Time.unscaledTime);
             var stroke = _strokes[^1];
         
@@ -117,18 +138,11 @@ namespace GlyphRecognition
             stroke.Add(raw);
             SetVerticesDirty();
         }
-        
-        public void OnPointerUp(PointerEventData eventData)
-        {
-            if (eventData.button != PointerEventData.InputButton.Left) 
-                return;
-            
-            _isPointerUp = true;
-        }
     
-        private Vector2 ToLocal(PointerEventData eventData)
+        private Vector2 ToLocal()
         {
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform, eventData.position, eventData.pressEventCamera, out Vector2 p);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                rectTransform, cursor.ScreenPosition, null, out Vector2 p);
             return p;
         }
     

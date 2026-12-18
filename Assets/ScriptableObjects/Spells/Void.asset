@@ -13,10 +13,11 @@ MonoBehaviour:
   m_Name: Void
   m_EditorClassIdentifier: Assembly-CSharp::Spells.ScriptableObjects.Void
   displayName: Void
-  icon: {fileID: 0}
-  glyphXML: {fileID: 4900000, guid: b84891658f2be8a419bd0c91002fc31f, type: 3}
+  icon: {fileID: 21300000, guid: 2e3cb31c97890774f9e297fdc425e03a, type: 3}
+  glyphXML: {fileID: 4900000, guid: ef102846ad0f9b343b132bf0f5be4f7c, type: 3}
+  templateForward: 0
   prefab: {fileID: 2316333421095770513, guid: a2cf739d388ef8942aff7a1c0b34e7ce, type: 3}
-  damagePerSecond: 2
+  damagePerSecond: 3
   radius: 4
   duration: 3
   pullSpeed: 6

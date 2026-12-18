@@ -1,14 +1,15 @@
 ﻿using Player;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Spells.ScriptableObjects
 {
     public abstract class SpellScrObj : ScriptableObject
     {
         public string displayName;
-        public Image icon;
+        public Sprite icon;
         public TextAsset glyphXML;
+        [Tooltip("Where the template points, clockwise: 0 = up, 90 = right, 180 = down, -90 = left.\nTo be considered only with rotatable spells.")]
+        [Range(-180f, 180f)] public float templateForward;
 
         public abstract void Cast(in CastContext ctx);
         

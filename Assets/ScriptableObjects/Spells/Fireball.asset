@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Fireball
   m_EditorClassIdentifier: Assembly-CSharp::Spells.ScriptableObjects.Fireball
   displayName: Fireball
-  icon: {fileID: 0}
-  glyphXML: {fileID: 4900000, guid: 60771a3f376132d4da392642db25500c, type: 3}
+  icon: {fileID: 21300000, guid: 52221822303b6054899b2b8f0bb8f3fb, type: 3}
+  glyphXML: {fileID: 4900000, guid: ec61d74749ef9ca49b99b9f2889b5541, type: 3}
+  templateForward: 0
   prefab: {fileID: 3061861980752545406, guid: 0575ea7f52c9f1345a9df4579857af3c, type: 3}
   speed: 7
   damage: 5

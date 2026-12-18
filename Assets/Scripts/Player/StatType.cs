@@ -2,36 +2,36 @@
 {
     public enum StatType
     {
-        MaxHealth,
-        HpRegen,
-        MaxShield,
-        Armor,
-        Evasion,
-        LifeSteal,
-        Thorns,
+        MaxHealth = 0,
+        HpRegen = 1,
+        MaxShield = 2,
+        Armor = 3,
+        Evasion = 4,
+        LifeSteal = 5,
+        Thorns = 6,
         
-        Attack,
-        AttackSpeed,
-        CriticalChance,
-        CriticalDamage,
+        Attack = 7,
+        AttackSpeed = 8,
+        CriticalChance = 9,
+        CriticalDamage = 10,
         
-        ProjectileCount,
-        ProjectileSpeed,
-        ProjectileBounces,
+        ProjectileCount = 11,
+        ProjectileSpeed = 12,
+        ProjectileBounces = 13,
         
-        MovementSpeed,
-        Duration,
-        Size,
-        Knockback,
+        MovementSpeed = 14,
+        Duration = 15,
+        Size = 16,
+        Knockback = 17,
         
-        Difficulty,
-        Luck,
+        Difficulty = 18,
+        Luck = 19,
         
-        PickupRange,
-        XpGain,
-        GoldGain,
-        EliteSpawnIncrease,
-        PowerUpDropChance,
-        PowerUpMultiplier
+        PickupRange = 20,
+        XpGain = 21,
+        GoldGain = 22,
+        EliteSpawnIncrease = 23,
+        PowerUpDropChance = 24,
+        PowerUpMultiplier = 25
     }
 }
