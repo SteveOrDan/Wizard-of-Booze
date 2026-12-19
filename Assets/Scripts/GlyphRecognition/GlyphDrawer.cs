@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UI;
 using UnityEngine;
@@ -58,10 +59,10 @@ namespace GlyphRecognition
 
                 if (_pointerUpTimer >= timeToConsiderStrokesComplete)
                 {
-                    GlyphFinished?.Invoke(GetStrokes());
-
+                    var strokes = GetStrokes();
                     _isPointerUp = false;
                     Clear();
+                    GlyphFinished?.Invoke(strokes);
                 }
             }
         }
@@ -87,6 +88,20 @@ namespace GlyphRecognition
             foreach (var s in strokes)
                 _strokes.Add(new List<Vector2>(s));
             SetVerticesDirty();
+        }
+        
+        public void Flash(Vector2[][] strokes, Color tint, float seconds)
+        {
+            StopAllCoroutines();
+            color = tint;
+            Show(strokes);
+            StartCoroutine(ClearAfter(seconds));
+        }
+
+        private IEnumerator ClearAfter(float seconds)
+        {
+            yield return new WaitForSecondsRealtime(seconds);
+            Clear();
         }
 
         public void OnPointerDown(PointerEventData eventData)

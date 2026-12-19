@@ -28,6 +28,12 @@ namespace Player
         [SerializeField] private float fullPowerThreshold; // At what distance the spell keeps full power
         
         [SerializeField] private float intentThreshold;
+
+        [SerializeField] private GlyphDrawer flashDrawer;
+        
+        [SerializeField] private Color weakInk;
+        [SerializeField] private Color strongInk;
+        [SerializeField] private Color ashInk;
         
         private void OnEnable()
         {
@@ -70,6 +76,7 @@ namespace Player
                 result.Intent < intentThreshold)
             {
                 // TODO: Misfire
+                flashDrawer.Flash(strokes, ashInk, 0.4f);
                 
                 // Distance and intent misfire could be implemented as a specific method in each spell,
                 // so each spell has an interesting misfire
@@ -86,6 +93,8 @@ namespace Player
                     GlyphDirection(result, spell.templateForward),
                     Accuracy(result.Distance),
                     result.Intent);
+                
+                flashDrawer.Flash(strokes, Color.Lerp(weakInk, strongInk, ctx.Accuracy), 0.25f);
 
                 spell.Cast(ctx);
             }

@@ -1,14 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using Spells;
+using UI;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Player
 {
     public class PlayerStats : MonoBehaviour, IDamageable
     {
-        [SerializeField] private Slider healthBar;
+        [SerializeField] private HealthBar healthBar;
         
         private float _currentHealth;
         private float _currentShield;
@@ -56,7 +56,7 @@ namespace Player
             if (regen > 0f && _currentHealth < Get(StatType.MaxHealth))
             {
                 _currentHealth = Mathf.Min(_currentHealth + regen * Time.deltaTime, Get(StatType.MaxHealth));
-                healthBar.value = _currentHealth;
+                healthBar.Set(_currentHealth);
             }
         }
         
@@ -77,8 +77,7 @@ namespace Player
             _currentHealth = Get(StatType.MaxHealth);
             _currentShield = Get(StatType.MaxShield);
             
-            healthBar.maxValue = _currentHealth;
-            healthBar.value = _currentHealth;
+            healthBar.Setup(_currentHealth);
         }
         
         private static float DefaultValue(StatType stat) => stat switch
@@ -168,7 +167,7 @@ namespace Player
         public void TakeDamage(float amount)
         {
             _currentHealth -= amount;
-            healthBar.value = _currentHealth;
+            healthBar.Set(_currentHealth);
             
             if (_currentHealth <= 0)
             {

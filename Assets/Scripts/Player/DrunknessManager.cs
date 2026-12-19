@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,6 +8,8 @@ namespace Player
     public class DrunknessManager : MonoBehaviour
     {
         [SerializeField] private Slider drunknessSlider;
+        [SerializeField] private TextMeshProUGUI drunknessText;
+        
         [SerializeField] private GameObject invertedControlsWarning;
         
         [SerializeField] private float timeToDecreaseOneUnit;
@@ -26,6 +29,7 @@ namespace Player
         {
             drunknessSlider.maxValue = 1f;
             drunknessSlider.value = Drunkness;
+            drunknessText.text = (int)(Drunkness * 100f) + "%";
             
             invertedControlsWarning.SetActive(false);
         }
@@ -51,6 +55,7 @@ namespace Player
             Drunkness = Mathf.Clamp(Drunkness + amount, 0f, 1f);
             
             drunknessSlider.value = Drunkness;
+            drunknessText.text = (int)(Drunkness * 100f) + "%";
 
             if (amount > 0f)
             {
