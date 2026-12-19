@@ -5,16 +5,17 @@ namespace GlyphRecognition
     public class GlyphGesture
     {
         private const int SAMPLING_RESOLUTION = 32;
-    
+        
         public readonly string Name;
         public readonly Vector2[][] Strokes;
-    
+        
         public readonly bool Oriented;
-
+        
         public readonly float[] StrokeWeights;
-
+        
         public readonly Vector2 Centroid;
         public readonly float Scale;
+        public readonly bool[] Closed;
 
         public int StrokesCount => Strokes.Length;
 
@@ -24,12 +25,14 @@ namespace GlyphRecognition
             Oriented = oriented;
             Strokes = new Vector2[rawStrokes.Length][];
             StrokeWeights = new float[rawStrokes.Length];
+            Closed = new bool[rawStrokes.Length];
 
             float totalLength = 0f;
             for (int i = 0; i < rawStrokes.Length; i++)
             {
                 Strokes[i] = Resample(rawStrokes[i]);
                 StrokeWeights[i] = StrokeLength(rawStrokes[i]);
+                Closed[i] = Vector2.Distance(rawStrokes[i][0], rawStrokes[i][^1]) < 0.2f * StrokeWeights[i];
                 totalLength += StrokeWeights[i];
             }
 
