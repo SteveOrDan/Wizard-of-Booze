@@ -28,6 +28,8 @@ namespace Enemies
 
         private bool _initialized;
         
+        private DamagePopupsManager _damagePopupsManager;
+        
         public event Action<Enemy> OnDeath;
 
         protected void Awake()
@@ -35,11 +37,12 @@ namespace Enemies
             _rb = GetComponent<Rigidbody>();
         }
 
-        public void SetUp(Transform player, EnemyScrObj scrObj)
+        public void SetUp(Transform player, EnemyScrObj scrObj, DamagePopupsManager damagePopupsManager)
         {
             AttackTimer = 0f;
             CanAttack = false;
             _addedVelocity = Vector3.zero;
+            _damagePopupsManager = damagePopupsManager;
             
             _player = player;
 
@@ -105,6 +108,7 @@ namespace Enemies
             if (_health <= 0f) return; // Guard for object pooling
             
             _health -= amount;
+            _damagePopupsManager.Damage(this, amount);
             
             if (_health <= 0f)
             {

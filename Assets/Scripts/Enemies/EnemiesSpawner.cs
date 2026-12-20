@@ -21,6 +21,8 @@ namespace Enemies
         private const float SPAWN_RADIUS = 19f; // Orthographic size = 7 sees up to 17.5 units => 2.5 units per ortho size unit
         private const float OUTER_SPAWN_RADIUS = 24f;
         
+        [SerializeField] DamagePopupsManager damagePopupsManager;
+        
         [SerializeField] private Transform playerTransform;
 
         [SerializeField] private Transform enemiesParent;
@@ -90,7 +92,7 @@ namespace Enemies
             Enemy enemy = PoolFor(data.prefab).Get();
             
             enemy.transform.SetPositionAndRotation(position + playerTransform.position, Quaternion.identity);
-            enemy.SetUp(playerTransform, data);
+            enemy.SetUp(playerTransform, data, damagePopupsManager);
             enemy.gameObject.SetActive(true);
             Physics.SyncTransforms();
             
@@ -109,6 +111,7 @@ namespace Enemies
                     
                     enemy.OnDeath += e =>
                     {
+                        damagePopupsManager.Forget(e);
                         TryDropDrink(e.transform.position);
                         _pools[prefab].Release(e);
                     };
