@@ -184,7 +184,7 @@ namespace GlyphRecognition
         // Convex hull (Andrew's monotone chain), counterclockwise from the lowest-left point
         private Vector2[] Hull(List<Vector2> points)
         {
-            points.Sort((p, q) => !Mathf.Approximately(p.x, q.x) ? p.x.CompareTo(q.x) : p.y.CompareTo(q.y));
+            points.Sort((p, q) => p.x != q.x ? p.x.CompareTo(q.x) : p.y.CompareTo(q.y));
             if (points.Count < 3)
                 return points.ToArray();
             
@@ -205,32 +205,16 @@ namespace GlyphRecognition
             return hull;
         }
         
-        // Minkowski sum of two convex polygons that start at their lowest-left corner: walk their edges in angle order
+        // Minkowski sum of two convex polygons: hull of every pairwise vertex sum. Slower than merging the edges by
+        // angle, but that merge breaks on near-vertical edges, where rounding can flip an edge's direction
         private Vector2[] Minkowski(Vector2[] a, Vector2[] b)
         {
-            int edgesA = a.Length > 1 ? a.Length : 0;
-            int edgesB = b.Length > 1 ? b.Length : 0;
-            var sum = new Vector2[Mathf.Max(1, edgesA + edgesB)];
-            sum[0] = a[0] + b[0];
+            var sums = new List<Vector2>(a.Length * b.Length);
+            foreach (Vector2 p in a)
+                foreach (Vector2 q in b)
+                    sums.Add(p + q);
             
-            int i = 0, j = 0;
-            for (int s = 1; s < sum.Length; s++) // The last edge would close the polygon
-            {
-                bool takeA = j == edgesB || (i < edgesA && EdgeAngle(a, i) <= EdgeAngle(b, j));
-                sum[s] = sum[s - 1] + (takeA ? Edge(a, i++) : Edge(b, j++));
-            }
-            
-            return sum;
-        }
-        
-        private static Vector2 Edge(Vector2[] polygon, int i) => polygon[(i + 1) % polygon.Length] - polygon[i];
-        
-        // Edges of a polygon that starts at its lowest-left corner have angles in (-90°, 270°]
-        private static float EdgeAngle(Vector2[] polygon, int i)
-        {
-            Vector2 e = Edge(polygon, i);
-            float angle = Mathf.Atan2(e.y, e.x);
-            return angle <= -0.5f * Mathf.PI ? angle + 2f * Mathf.PI : angle;
+            return Hull(sums);
         }
         
         private static float Cross(Vector2 o, Vector2 a, Vector2 b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
