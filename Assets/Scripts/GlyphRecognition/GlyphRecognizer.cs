@@ -72,88 +72,93 @@ namespace GlyphRecognition
                 if (template.StrokesCount != drawn.StrokesCount) continue;
 
                 float limit = template.Oriented ? Mathf.PI : MAX_ROTATION_DEGREES * Mathf.Deg2Rad;
-                float d = BestMatch(drawn, template, limit, out float angle);
-                ranking.Add(new TemplateMatch(template, d, angle));
+                float distance = BestMatch(drawn, template, limit, out float angle);
+                ranking.Add(new TemplateMatch(template, distance, angle));
             }
 
-            ranking.Sort((x, y) => x.Distance.CompareTo(y.Distance));
+            ranking.Sort((first, second) => first.Distance.CompareTo(second.Distance));
             return new RecognitionResult(ranking, drawn.Centroid, drawn.Scale);
         }
         
         // Every option of a stroke pair is a point (dot, cross), and a combination scores by the sum of its points.
         // The score is convex in that sum, so the best one is a corner of the hull of all sums: the Minkowski sum
-        // of each pair's hull. Cost = strokes! × corners
+        // of each pair's hull. Cost = strokes! * corners
         private float BestMatch(GlyphGesture drawn, GlyphGesture template, float maxRotation, out float bestAngle)
         {
             int count = drawn.StrokesCount;
             
             var hulls = new Vector2[count * count][];
             var norms = new float[count * count];
-            for (int j = 0; j < count; j++)
+            for (int drawnIndex = 0; drawnIndex < count; drawnIndex++)
             {
-                for (int t = 0; t < count; t++)
+                for (int templateIndex = 0; templateIndex < count; templateIndex++)
                 {
-                    float w = 0.5f * (drawn.StrokeWeights[j] + template.StrokeWeights[t]);
-                    hulls[j * count + t] = PairHull(
-                        drawn.Strokes[j], template.Strokes[t], w, template.Closed[t], out norms[j * count + t]);
+                    float weight = 0.5f * (drawn.StrokeWeights[drawnIndex] + template.StrokeWeights[templateIndex]);
+                    hulls[drawnIndex * count + templateIndex] = PairHull(
+                        drawn.Strokes[drawnIndex], template.Strokes[templateIndex], weight,
+                        template.Closed[templateIndex], out norms[drawnIndex * count + templateIndex]);
                 }
             }
             
             float cosMax = Mathf.Cos(maxRotation);
             float sinMax = Mathf.Sin(maxRotation);
-            float bestD2 = float.MaxValue;
+            float bestSqrDistance = float.MaxValue;
             Vector2 bestSum = Vector2.zero;
             
-            // j = drawn stroke to pair next, usedMask = template strokes already paired,
-            // sums = hull of the (dot, cross) sums so far, z = norms so far (the same for every option of a pair)
-            void Search(int j, int usedMask, Vector2[] sums, float z)
+            // drawnIndex = drawn stroke to pair next, usedMask = template strokes already paired,
+            // sums = hull of the (dot, cross) sums so far,
+            // normsSum = norms so far (the same for every option of a pair)
+            void Search(int drawnIndex, int usedMask, Vector2[] sums, float normsSum)
             {
-                if (j == count)
+                if (drawnIndex == count)
                 {
-                    foreach (Vector2 v in sums)
+                    foreach (Vector2 sum in sums)
                     {
                         // Best rotation in closed form, clamped to the tolerance
-                        float magnitude = v.magnitude;
-                        float aligned = v.x >= magnitude * cosMax ? magnitude : v.x * cosMax + Mathf.Abs(v.y) * sinMax;
-                        float d2 = z - 2f * aligned;
+                        float magnitude = sum.magnitude;
+                        float aligned = sum.x >= magnitude * cosMax ? magnitude : sum.x * cosMax + Mathf.Abs(sum.y) * sinMax;
+                        float sqrDistance = normsSum - 2f * aligned;
                         
-                        if (d2 < bestD2)
+                        if (sqrDistance < bestSqrDistance)
                         {
-                            bestD2 = d2;
-                            bestSum = v;
+                            bestSqrDistance = sqrDistance;
+                            bestSum = sum;
                         }
                     }
                     return;
                 }
                 
-                for (int t = 0; t < count; t++)
+                for (int templateIndex = 0; templateIndex < count; templateIndex++)
                 {
-                    if ((usedMask & (1 << t)) != 0)
+                    if ((usedMask & (1 << templateIndex)) != 0)
                         continue;
                     
-                    Search(j + 1, usedMask | (1 << t), Minkowski(sums, hulls[j * count + t]), z + norms[j * count + t]);
+                    Search(drawnIndex + 1, usedMask | (1 << templateIndex),
+                        Minkowski(sums, hulls[drawnIndex * count + templateIndex]),
+                        normsSum + norms[drawnIndex * count + templateIndex]);
                 }
             }
             
             Search(0, 0, new[] { Vector2.zero }, 0f);
             
             bestAngle = Mathf.Clamp(Mathf.Atan2(bestSum.y, bestSum.x), -maxRotation, maxRotation);
-            return Mathf.Sqrt(Mathf.Max(bestD2, 0f));
+            return Mathf.Sqrt(Mathf.Max(bestSqrDistance, 0f));
         }
         
         // Hull of the (dot, cross) of a drawn stroke against a template stroke, in both directions and, for closed
         // template strokes, from every start point. norms is the same for all of them
-        private Vector2[] PairHull(Vector2[] sDrawn, Vector2[] sTemplate, float w, bool closed, out float norms)
+        private Vector2[] PairHull(Vector2[] drawnStroke, Vector2[] templateStroke, float weight, bool closed, out float norms)
         {
-            int n = sDrawn.Length;
-            int m = closed ? n - 1 : n; // A closed stroke's last point repeats its first: use the distinct ones only
-            int shifts = closed ? m : 1;
-            w /= m;
+            int pointCount = drawnStroke.Length;
+            // A closed stroke's last point repeats its first: use the distinct ones only
+            int distinctCount = closed ? pointCount - 1 : pointCount;
+            int shifts = closed ? distinctCount : 1;
+            weight /= distinctCount;
             
             norms = 0f;
-            for (int i = 0; i < m; i++)
-                norms += sDrawn[i].sqrMagnitude + sTemplate[i].sqrMagnitude;
-            norms *= w;
+            for (int i = 0; i < distinctCount; i++)
+                norms += drawnStroke[i].sqrMagnitude + templateStroke[i].sqrMagnitude;
+            norms *= weight;
             
             var options = new List<Vector2>(2 * shifts);
             for (int shift = 0; shift < shifts; shift++)
@@ -162,19 +167,19 @@ namespace GlyphRecognition
                 {
                     float dot = 0f, cross = 0f;
                     
-                    for (int i = 0; i < m; i++)
+                    for (int i = 0; i < distinctCount; i++)
                     {
-                        int k = closed
-                            ? (reversed == 1 ? shift - i + m : shift + i) % m
-                            : (reversed == 1 ? n - 1 - i : i);
-                        Vector2 p = sDrawn[k];
-                        Vector2 q = sTemplate[i];
+                        int drawnPointIndex = closed
+                            ? (reversed == 1 ? shift - i + distinctCount : shift + i) % distinctCount
+                            : (reversed == 1 ? pointCount - 1 - i : i);
+                        Vector2 drawnPoint = drawnStroke[drawnPointIndex];
+                        Vector2 templatePoint = templateStroke[i];
                         
-                        dot += p.x * q.x + p.y * q.y;
-                        cross += p.x * q.y - p.y * q.x;
+                        dot += drawnPoint.x * templatePoint.x + drawnPoint.y * templatePoint.y;
+                        cross += drawnPoint.x * templatePoint.y - drawnPoint.y * templatePoint.x;
                     }
                     
-                    options.Add(new Vector2(w * dot, w * cross));
+                    options.Add(new Vector2(weight * dot, weight * cross));
                 }
             }
             
@@ -184,39 +189,40 @@ namespace GlyphRecognition
         // Convex hull (Andrew's monotone chain), counterclockwise from the lowest-left point
         private Vector2[] Hull(List<Vector2> points)
         {
-            points.Sort((p, q) => p.x != q.x ? p.x.CompareTo(q.x) : p.y.CompareTo(q.y));
+            points.Sort((first, second) => first.x != second.x ? first.x.CompareTo(second.x) : first.y.CompareTo(second.y));
             if (points.Count < 3)
                 return points.ToArray();
             
             var hull = new Vector2[2 * points.Count];
-            int k = 0;
+            int hullCount = 0;
             for (int i = 0; i < points.Count; i++)
             {
-                while (k >= 2 && Cross(hull[k - 2], hull[k - 1], points[i]) <= 0f) k--;
-                hull[k++] = points[i];
+                while (hullCount >= 2 && Cross(hull[hullCount - 2], hull[hullCount - 1], points[i]) <= 0f) hullCount--;
+                hull[hullCount++] = points[i];
             }
-            for (int i = points.Count - 2, lower = k + 1; i >= 0; i--)
+            for (int i = points.Count - 2, lower = hullCount + 1; i >= 0; i--)
             {
-                while (k >= lower && Cross(hull[k - 2], hull[k - 1], points[i]) <= 0f) k--;
-                hull[k++] = points[i];
+                while (hullCount >= lower && Cross(hull[hullCount - 2], hull[hullCount - 1], points[i]) <= 0f) hullCount--;
+                hull[hullCount++] = points[i];
             }
             
-            System.Array.Resize(ref hull, k - 1); // The last point repeats the first
+            System.Array.Resize(ref hull, hullCount - 1); // The last point repeats the first
             return hull;
         }
         
         // Minkowski sum of two convex polygons: hull of every pairwise vertex sum. Slower than merging the edges by
         // angle, but that merge breaks on near-vertical edges, where rounding can flip an edge's direction
-        private Vector2[] Minkowski(Vector2[] a, Vector2[] b)
+        private Vector2[] Minkowski(Vector2[] polygonA, Vector2[] polygonB)
         {
-            var sums = new List<Vector2>(a.Length * b.Length);
-            foreach (Vector2 p in a)
-                foreach (Vector2 q in b)
-                    sums.Add(p + q);
+            var sums = new List<Vector2>(polygonA.Length * polygonB.Length);
+            foreach (Vector2 pointA in polygonA)
+                foreach (Vector2 pointB in polygonB)
+                    sums.Add(pointA + pointB);
             
             return Hull(sums);
         }
         
-        private static float Cross(Vector2 o, Vector2 a, Vector2 b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+        private static float Cross(Vector2 origin, Vector2 pointA, Vector2 pointB) =>
+            (pointA.x - origin.x) * (pointB.y - origin.y) - (pointA.y - origin.y) * (pointB.x - origin.x);
     }
 }
